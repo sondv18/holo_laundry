@@ -1,0 +1,38 @@
+HOLO Laundry - HƯỚNG DẪN NHANH (bản chạy trên máy Windows)
+==========================================================
+
+1. KHỞI ĐỘNG
+   - Bấm biểu tượng "HOLO Laundry" trên màn hình. Cửa sổ ứng dụng tự mở.
+   - Biểu tượng nhỏ ở khay hệ thống (góc phải thanh tác vụ): bấm đúp để mở lại
+     cửa sổ; chuột phải để Sao lưu ngay / Mở thư mục dữ liệu / Thoát.
+   - Muốn dùng Chrome: chuột phải biểu tượng khay > Mở bằng trình duyệt (hoặc
+     Sao chép địa chỉ rồi dán vào trình duyệt). Chỉ mở được trên chính máy này;
+     điện thoại, máy tính bảng trong tiệm cùng dùng thì bật truy cập qua Wi-Fi
+     (mạng LAN), hoặc cài bản máy chủ (VPS), xem docs/04-cai-dat-vps.md.
+   - Lần đầu: tạo tài khoản chủ tiệm.
+
+2. BẮT ĐẦU
+   - Cài đặt > Tiệm: tên tiệm, địa chỉ, số điện thoại, phụ thu giặt nhanh,
+     số ngày giữ đồ miễn phí, phí lưu kho, mức bồi thường, điều khoản in trên
+     phiếu nhận.
+   - Cài đặt > Bảng giá dịch vụ: giặt theo kg (cân tối thiểu) hoặc theo món
+     (vest, chăn, giày), thời gian làm, hoa hồng.
+   - Cài đặt > Máy giặt, máy sấy: tên máy, công suất mỗi mẻ.
+   - Nhân viên: nhân viên giặt, tài khoản cho thu ngân, quản lý.
+   - Hóa chất: thêm bột giặt, nước xả, chất tẩy; nhập kho.
+   - Đơn giặt > Nhận đồ: cân hoặc đếm món, ghi vết bẩn, in phiếu và dán tem
+     lên từng túi/món.
+   - Mẻ giặt: gom túi của nhiều đơn vào một máy, ghi hóa chất, xong mẻ.
+   - Mở đơn để chuyển bước (sấy, là, kiểm tra, đóng gói), báo khách, trả đồ
+     (đếm món, trả từng phần được) và thu tiền. Bảng việc cho nhân viên giặt.
+
+3. DỮ LIỆU & SAO LƯU
+   - Dữ liệu nằm ở %LOCALAPPDATA%\LaundryHoloAI\data (bản portable: thư mục
+     data cạnh LaundryHoloAI.exe).
+   - Tự sao lưu mỗi ngày và mỗi lần thoát, vào thư mục data\backups.
+   - Khi chuyển sang máy khác: chép nguyên thư mục data (gồm cả file secret.key).
+
+4. GỠ CÀI ĐẶT
+   - Bộ cài hỏi có xóa dữ liệu không. Chọn Không nếu sẽ cài lại.
+
+Mã nguồn và giấy phép: GPL-3.0-or-later, xem LICENSE.txt và README.
