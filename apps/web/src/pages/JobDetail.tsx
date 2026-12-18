@@ -461,7 +461,7 @@ function Money({ job: j }: { job: JobDto }) {
               <span className="w-32 text-xs text-slate-500">{fmtDateTime(p.at)}</span>
               <span className="flex-1">
                 {p.kind === 'refund' ? t('Hoàn tiền') : p.kind === 'compensation' ? t('Bồi thường') : p.kind === 'deposit' ? t('Thu trước') : t('Thu khi trả đồ')} · {t(PAY_METHOD_LABELS[p.method])}
-                {p.note && <span className="text-slate-500"> · {p.note}</span>}
+                {p.note && p.note !== 'Thu khi trả đồ' && <span className="text-slate-500"> · {p.note}</span>}
               </span>
               <span className={cx('font-semibold', (p.kind === 'refund' || p.kind === 'compensation') && 'text-red-600')}>
                 {p.kind === 'refund' || p.kind === 'compensation' ? '−' : '+'}

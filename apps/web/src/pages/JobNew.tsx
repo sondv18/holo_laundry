@@ -316,6 +316,7 @@ export default function JobNew() {
           <div className="mt-3 space-y-1 border-t border-slate-200 pt-3 text-sm">
             <div className="flex items-center gap-3">
               <Switch checked={f.express} onChange={(v) => setF({ ...f, express: v })} label={t('Giặt nhanh (+{p}%)', { p: shop.data?.expressPct ?? 0 })} />
+              <span className="font-medium text-slate-700">{t('Giặt nhanh (+{p}%)', { p: shop.data?.expressPct ?? 0 })}</span>
               {f.express && <Zap size={16} className="text-amber-600" />}
             </div>
             <Row label={t('Tiền dịch vụ')} value={fmtVnd(subtotal)} />

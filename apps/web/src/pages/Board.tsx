@@ -49,9 +49,9 @@ export default function Board() {
                       className={cx('block rounded-lg border bg-white p-2.5 text-sm shadow-sm hover:border-brand-300', j.overdue || j.abandoned ? 'border-red-300' : 'border-slate-200')}
                     >
                       <div className="flex items-center gap-1">
-                        <span className="font-semibold text-brand-700">{j.code}</span>
+                        <span className="whitespace-nowrap font-semibold text-brand-700">{j.code}</span>
                         {j.express && <ExpressMark />}
-                        <span className="ml-auto text-xs text-slate-400" title={fmtDateTime(j.statusAt)}>
+                        <span className="ml-auto truncate text-xs text-slate-400" title={fmtDateTime(j.statusAt)}>
                           {fmtAgo(j.statusAt)}
                         </span>
                       </div>
