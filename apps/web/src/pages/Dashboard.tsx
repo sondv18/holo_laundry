@@ -11,6 +11,7 @@ import { fmtNum, fmtVnd } from '../lib/format.ts';
 import { toast, useApp } from '../lib/store.ts';
 import { PeriodPicker, presets, type Period } from '../components/PeriodPicker.tsx';
 import { Button, Card, Loading, PageHeader, cx } from '../components/ui.tsx';
+import { OnboardingChecklist } from '../onboarding/index.ts';
 import { JobTable } from './Jobs.tsx';
 
 type Counts = Record<JobStatus, number> & { overdue: number; abandoned: number; incidents: number };
@@ -26,8 +27,9 @@ export default function Dashboard() {
   return (
     <div className="space-y-4">
       <PageHeader title={shop.data?.name ?? 'HOLO Laundry'} subtitle={`${me.fullName} · ${t(ROLE_LABELS[me.role])}`} />
+      <OnboardingChecklist />
       {view && c && (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5 lg:grid-cols-10 print:hidden">
+        <div data-tour="dash-status" className="grid grid-cols-2 gap-2 sm:grid-cols-5 lg:grid-cols-10 print:hidden">
           {OPEN_STATUSES.map((s) => (
             <Link key={s} to={`/jobs?f=${s === 'ready' ? 'ready' : 'open'}`} className="rounded-xl border border-slate-200 bg-white px-3 py-2 hover:border-brand-300">
               <div className="truncate text-xs text-slate-500">{t(JOB_STATUS_LABELS[s])}</div>
@@ -77,12 +79,14 @@ function ReportSection() {
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 print:hidden">
-        <PeriodPicker value={p} onChange={setP} />
+        <div data-tour="reports-period">
+          <PeriodPicker value={p} onChange={setP} />
+        </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => window.print()}>
             <Printer size={16} /> {t('In')}
           </Button>
-          <Button variant="outline" onClick={() => void download(`/reports/export?from=${p.from}&to=${p.to}`, 'bao-cao.xlsx').catch((e) => toast(errMsg(e), 'error'))}>
+          <Button data-tour="reports-export" variant="outline" onClick={() => void download(`/reports/export?from=${p.from}&to=${p.to}`, 'bao-cao.xlsx').catch((e) => toast(errMsg(e), 'error'))}>
             <Download size={16} /> {t('Excel')}
           </Button>
         </div>
@@ -94,7 +98,7 @@ function ReportSection() {
         <Loading />
       ) : (
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <div data-tour="reports-stats" className="grid grid-cols-2 gap-3 md:grid-cols-4">
             <Tile label={t('Doanh thu')} value={fmtVnd(r.revenue)} sub={r.discount ? t('đã trừ giảm giá {n}', { n: fmtVnd(r.discount) }) : undefined} strong />
             <Tile label={t('Lãi gộp')} value={fmtVnd(r.grossProfit)} sub={t('doanh thu − hóa chất − bồi thường')} tone={r.grossProfit < 0 ? 'red' : undefined} />
             <Tile

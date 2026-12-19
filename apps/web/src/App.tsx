@@ -11,6 +11,7 @@ import { Toasts } from './components/Toasts.tsx';
 import { LoginPage } from './pages/Login.tsx';
 import { useLive } from './lib/live.ts';
 import { SetupPage } from './pages/Setup.tsx';
+import { OnboardingProvider } from './onboarding/index.ts';
 
 const Dashboard = lazy(() => import('./pages/Dashboard.tsx'));
 const Jobs = lazy(() => import('./pages/Jobs.tsx'));
@@ -25,6 +26,7 @@ const Cash = lazy(() => import('./pages/Cash.tsx'));
 const Payroll = lazy(() => import('./pages/Payroll.tsx'));
 const PrintJob = lazy(() => import('./print/PrintJob.tsx'));
 const Settings = lazy(() => import('./pages/Settings.tsx'));
+const Guide = lazy(() => import('./onboarding/components.tsx'));
 
 type Boot = 'loading' | 'setup' | 'login' | 'ready' | 'offline';
 
@@ -96,19 +98,22 @@ export function App() {
     );
 
   // Trang in (phiếu nhận, tem, phiếu trả đồ): không menu
+  // Hướng dẫn / product tour (module độc lập, xem docs/onboarding.md); trang in không hiện gì của module
   if (loc.pathname.startsWith('/print/'))
     return (
-      <Suspense fallback={null}>
-        <Routes>
-          <Route path="/print/job/:id" element={<PrintJob />} />
-        </Routes>
-      </Suspense>
+      <OnboardingProvider>
+        <Suspense fallback={null}>
+          <Routes>
+            <Route path="/print/job/:id" element={<PrintJob />} />
+          </Routes>
+        </Suspense>
+      </OnboardingProvider>
     );
 
   // Nhân viên giặt vào thẳng Bảng việc; tiếp nhận vào Đơn giặt; ai không xem phiếu thì vào Tổng quan
   const home = !can('job.view') ? '/dashboard' : me.role === 'washer' ? '/board' : '/jobs';
   return (
-    <>
+    <OnboardingProvider>
       <Live />
       <Layout>
         <Suspense fallback={<Loading />}>
@@ -127,12 +132,13 @@ export function App() {
             <Route path="/payroll" element={<Payroll />} />
             <Route path="/reports" element={<Navigate to="/dashboard" replace />} />
             <Route path="/settings" element={<Settings />} />
+            <Route path="/guide" element={<Guide />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>
       </Layout>
       <Toasts />
-    </>
+    </OnboardingProvider>
   );
 }
 

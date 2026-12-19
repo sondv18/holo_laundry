@@ -42,13 +42,14 @@ export default function Supplies() {
         subtitle={manage ? `${t('Giá trị tồn kho')}: ${fmtVnd(value)}` : t('Tồn hóa chất, vật tư')}
         actions={
           manage && (
-            <Button onClick={() => setEdit('new')}>
+            <Button data-tour="supplies-add" onClick={() => setEdit('new')}>
               <Plus size={16} /> {t('Thêm hóa chất, vật tư')}
             </Button>
           )
         }
       />
       {manage && (
+        <div data-tour="supplies-tabs">
         <Tabs
           value={tab}
           onChange={setTab}
@@ -57,6 +58,7 @@ export default function Supplies() {
             { id: 'moves', label: t('Lịch sử xuất nhập') },
           ]}
         />
+        </div>
       )}
       {tab === 'moves' ? (
         <Card>

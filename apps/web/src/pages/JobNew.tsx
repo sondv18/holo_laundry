@@ -179,14 +179,14 @@ export default function JobNew() {
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={autoPrint} onChange={(e) => setPrint(e.target.checked)} /> {t('In phiếu')}
             </label>
-            <Button onClick={() => void save()} loading={busy === 'save'} disabled={!valid}>
+            <Button data-tour="intake-save" onClick={() => void save()} loading={busy === 'save'} disabled={!valid}>
               {t('Lưu đơn')}
             </Button>
           </>
         }
       />
       <div className="grid items-start gap-4 xl:grid-cols-2">
-        <Card title={t('Khách hàng')}>
+        <Card tour="intake-customer" title={t('Khách hàng')}>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label={t('Số điện thoại')}>
               <Input
@@ -233,7 +233,7 @@ export default function JobNew() {
           </div>
         </Card>
 
-        <Card title={t('Dịch vụ')} actions={<span className="text-sm text-slate-500">{t('Bấm dịch vụ để thêm')}</span>}>
+        <Card tour="intake-services" title={t('Dịch vụ')} actions={<span className="text-sm text-slate-500">{t('Bấm dịch vụ để thêm')}</span>}>
           <div className="flex flex-wrap gap-1.5">
             {svcs.map((sv) => (
               <Button key={sv.id} size="sm" variant="outline" onClick={() => addService(sv)}>
@@ -326,6 +326,7 @@ export default function JobNew() {
         </Card>
 
         <Card
+          tour="intake-items"
           className="xl:col-span-2"
           title={t('Túi, món ({n} tem, {p} món)', { n: items.length, p: pieces })}
           actions={
@@ -399,7 +400,7 @@ export default function JobNew() {
           </div>
         </Card>
 
-        <Card title={t('Hẹn trả, cọc')}>
+        <Card tour="intake-promise" title={t('Hẹn trả, cọc')}>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label={t('Hẹn trả')} hint={t('Bỏ trống: tự tính theo thời gian làm của dịch vụ')}>
               <Input type="datetime-local" value={toLocal(f.promisedAt)} onChange={(e) => setF({ ...f, promisedAt: fromLocal(e.target.value) })} />
@@ -448,7 +449,7 @@ export default function JobNew() {
           </div>
         </Card>
 
-        <Card title={t('Ảnh tình trạng')}>
+        <Card tour="intake-photos" title={t('Ảnh tình trạng')}>
           <div className="mb-2 flex items-center justify-between">
             <span className="text-sm text-slate-500">{t('Chụp vết bẩn, chỗ rách, nhãn mác trước khi giặt.')}</span>
             {photos.length < 12 && (

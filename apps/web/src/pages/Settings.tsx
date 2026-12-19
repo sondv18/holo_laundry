@@ -10,6 +10,7 @@ import { toast, useApp } from '../lib/store.ts';
 import { Appearance } from '../components/Appearance.tsx';
 import { LegalSummary } from '../components/Terms.tsx';
 import { MachinesTab, ServicesTab } from './Catalog.tsx';
+import { OnboardingSettingsCard } from '../onboarding/index.ts';
 import { Button, Card, Field, Input, Loading, PageHeader, Select, Tabs, Textarea } from '../components/ui.tsx';
 
 type Tab = 'shop' | 'services' | 'machines' | 'appearance' | 'account';
@@ -32,11 +33,18 @@ export default function Settings() {
   return (
     <div>
       <PageHeader title={t('Cài đặt')} />
-      <Tabs value={tab} onChange={setTab} items={items} />
+      <div data-tour="settings-tabs">
+        <Tabs value={tab} onChange={setTab} items={items} />
+      </div>
       {tab === 'shop' && <Shop />}
       {tab === 'services' && <ServicesTab />}
       {tab === 'machines' && <MachinesTab />}
-      {tab === 'appearance' && <Appearance />}
+      {tab === 'appearance' && (
+        <div className="space-y-4">
+          <Appearance />
+          <OnboardingSettingsCard />
+        </div>
+      )}
       {tab === 'account' && (
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
           <Account />
@@ -77,12 +85,12 @@ function Shop() {
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-slate-500">{t('Hiện trên giao diện, phiếu nhận đồ và phiếu trả đồ.')}</p>
-        <Button onClick={save} loading={busy} disabled={!dirty}>
+        <Button data-tour="settings-save" onClick={save} loading={busy} disabled={!dirty}>
           {dirty ? t('Lưu thay đổi') : t('Đã lưu')}
         </Button>
       </div>
       <div className="grid items-start gap-4 xl:grid-cols-2">
-        <Card title={t('Thông tin tiệm')}>
+        <Card tour="settings-shop" title={t('Thông tin tiệm')}>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label={t('Tên tiệm')} className="sm:col-span-2">
               <Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
@@ -98,7 +106,7 @@ function Shop() {
             </Field>
           </div>
         </Card>
-        <Card title={t('Quy định giặt, lưu đồ, bồi thường')}>
+        <Card tour="settings-rules" title={t('Quy định giặt, lưu đồ, bồi thường')}>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label={t('Phụ thu giặt nhanh (%)')} hint={t('Cộng vào tiền dịch vụ của đơn giặt nhanh.')}>
               <Input type="number" min={0} max={300} value={f.expressPct} onChange={(e) => setF({ ...f, expressPct: num(e.target.value) })} />

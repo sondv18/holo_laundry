@@ -47,12 +47,13 @@ export default function Batches() {
         subtitle={t('Gộp túi, món nhiều đơn vào một mẻ; tem vẫn giữ liên kết với đơn')}
         actions={
           can('job.work') && (
-            <Button onClick={() => setCreate(true)}>
+            <Button data-tour="batches-create" onClick={() => setCreate(true)}>
               <Plus size={16} /> {t('Tạo mẻ')}
             </Button>
           )
         }
       />
+      <div data-tour="batches-tabs">
       <Tabs
         value={tab}
         onChange={setTab}
@@ -61,6 +62,7 @@ export default function Batches() {
           { id: 'done', label: t('Đã xong') },
         ]}
       />
+      </div>
       {list.isLoading ? (
         <Loading />
       ) : !rows.length ? (

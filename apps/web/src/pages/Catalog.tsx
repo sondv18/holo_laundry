@@ -61,7 +61,7 @@ export function ServicesTab() {
   for (const x of sorted) byGroup.set(x.groupName, [...(byGroup.get(x.groupName) ?? []), x]);
   const groups = [...byGroup.entries()];
   return (
-    <Card title={t('Bảng giá dịch vụ')} actions={<Button onClick={() => setEdit('new')}>{t('+ Thêm dịch vụ')}</Button>}>
+    <Card tour="services-list" title={t('Bảng giá dịch vụ')} actions={<Button data-tour="services-add" onClick={() => setEdit('new')}>{t('+ Thêm dịch vụ')}</Button>}>
       <p className="mb-3 text-sm text-slate-500">
         {t('Dịch vụ dùng khi nhận đồ, xếp theo nhóm. Giá theo kg có cân tối thiểu; hoa hồng tính cho nhân viên phụ trách, chốt lúc trả hết đồ.')}{' '}
         {t('Công tắc bên phải: tắt dịch vụ không còn làm, đơn cũ vẫn giữ.')}
@@ -193,7 +193,7 @@ export function MachinesTab() {
   const [edit, setEdit] = useState<MachineDto | 'new' | null>(null);
   if (!q.data) return <Loading />;
   return (
-    <Card title={t('Máy giặt, máy sấy')} actions={<Button onClick={() => setEdit('new')}>{t('+ Thêm máy')}</Button>}>
+    <Card tour="machines-list" title={t('Máy giặt, máy sấy')} actions={<Button data-tour="machines-add" onClick={() => setEdit('new')}>{t('+ Thêm máy')}</Button>}>
       <p className="mb-3 text-sm text-slate-500">{t('Công suất mỗi mẻ dùng để chặn xếp quá tải và tính hiệu suất máy trong báo cáo.')}</p>
       {q.data.length === 0 ? (
         <p className="text-sm text-slate-500">{t('Chưa có máy nào.')}</p>
