@@ -104,6 +104,12 @@ function Shop() {
             <Field label={t('Múi giờ')} hint={t('Dùng để tính ngày của đơn. Để trống: theo giờ của máy chạy phần mềm.')} className="sm:col-span-2">
               <Input value={f.timezone} placeholder="Asia/Ho_Chi_Minh" onChange={(e) => setF({ ...f, timezone: e.target.value })} />
             </Field>
+            <Field label={t('Giờ mở cửa')}>
+              <Input type="time" value={f.openTime} onChange={(e) => setF({ ...f, openTime: e.target.value })} />
+            </Field>
+            <Field label={t('Giờ đóng cửa')} hint={t('Hẹn trả tự tính rơi vào lúc đóng cửa sẽ dời sang giờ mở cửa kế tiếp. Đóng sớm hơn mở: tiệm mở qua đêm.')}>
+              <Input type="time" value={f.closeTime} onChange={(e) => setF({ ...f, closeTime: e.target.value })} />
+            </Field>
           </div>
         </Card>
         <Card tour="settings-rules" title={t('Quy định giặt, lưu đồ, bồi thường')}>

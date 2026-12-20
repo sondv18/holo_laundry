@@ -19,6 +19,7 @@ import {
   type ItemKind,
   type JobCreateResultDto,
   type PayMethod,
+  fitOpeningHours,
   type ServiceDto,
   type ShopDto,
   type StaffDto,
@@ -166,7 +167,8 @@ export default function JobNew() {
   const quick = (hours: number) => {
     const d = new Date(Date.now() + hours * 3_600_000);
     if (hours >= 24) d.setHours(17, 0, 0, 0);
-    setF({ ...f, promisedAt: d.getTime() });
+    const s = shop.data;
+    setF({ ...f, promisedAt: s ? fitOpeningHours(d.getTime(), s.openTime, s.closeTime) : d.getTime() });
   };
 
   return (

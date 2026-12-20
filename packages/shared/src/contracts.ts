@@ -57,6 +57,9 @@ export const ShopInput = z.object({
   phone: str(30).default(''),
   /** Múi giờ tính ngày của phiếu; trống = múi giờ của máy chạy phần mềm. */
   timezone: str(60).default(''),
+  /** Giờ mở và đóng cửa (HH:MM); hẹn trả tự tính được dời vào giờ mở cửa. Đóng < mở: mở qua đêm (BR-06). */
+  openTime: z.string().regex(/^([01]?\d|2[0-3]):[0-5]\d$/, 'Giờ dạng HH:MM').default('07:00'),
+  closeTime: z.string().regex(/^([01]?\d|2[0-3]):[0-5]\d$/, 'Giờ dạng HH:MM').default('21:00'),
   /** Tài khoản nhận chuyển khoản (hiện mã VietQR trên phiếu). */
   bankBin: str(6).default(''),
   bankAccountNo: str(19).default(''),

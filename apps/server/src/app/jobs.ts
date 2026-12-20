@@ -11,6 +11,7 @@ import {
   billedGrams,
   compensationCapOf,
   expressFeeOf,
+  fitOpeningHours,
   fmtKg,
   isFinal,
   isRewash,
@@ -558,11 +559,11 @@ export function createJob(ctx: AppContext, actor: Actor, i: z.infer<typeof JobCr
   if (i.deposit && i.deposit.amount > due) throw badRequest('Tiền cọc lớn hơn tiền đơn');
   const warnings: string[] = [];
   const now = ctx.now();
-  // BR-06: không hẹn giờ thì gợi ý theo thời gian làm lâu nhất của các dịch vụ; giặt nhanh còn một nửa
+  // BR-06: không hẹn giờ thì gợi ý theo thời gian làm lâu nhất của các dịch vụ; giặt nhanh còn một nửa; rơi vào giờ đóng cửa thì dời sang giờ mở cửa kế tiếp
   let promisedAt = i.promisedAt;
   if (!promisedAt) {
     const h = Math.max(0, ...priced.map((l) => l.turnaroundHours));
-    if (h > 0) promisedAt = now + Math.ceil((i.express ? h / 2 : h) * HOUR_MS);
+    if (h > 0) promisedAt = fitOpeningHours(now + Math.ceil((i.express ? h / 2 : h) * HOUR_MS), shop.openTime, shop.closeTime, shop.timezone || undefined);
   }
   if (promisedAt && promisedAt < now) warnings.push('Giờ hẹn trả đã qua');
   const id = uuidv7();

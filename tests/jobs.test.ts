@@ -183,6 +183,24 @@ describe('nhận đồ', () => {
     expect(await code(newJob(cashier, { deliveryMode: 'home' }))).toBe(422);
   });
 
+  it('BR-06 hẹn trả tự tính không rơi vào giờ đóng cửa: dời sang giờ mở cửa kế tiếp', async () => {
+    const lines = [{ kind: 'kg', serviceId: svc.giatsay, qty: 4000 }];
+    const items = [{ pieces: 8, lineIndex: 0 }];
+    await owner.ok('PUT', '/shop', { name: 'Giặt Là Thử', timezone: 'Asia/Ho_Chi_Minh', expressPct: 50, openTime: '07:00', closeTime: '21:00' });
+    // nhận lúc 15:00 giờ VN, giặt nhanh 12 giờ → 03:00 sáng hôm sau → dời 07:00
+    clock = Date.UTC(2026, 11, 15, 8, 0, 0);
+    const fast = (await ok(newJob(cashier, { lines, items, express: true }))).job;
+    expect(fast.promisedAt).toBe(Date.UTC(2026, 11, 16, 0, 0, 0));
+    // khách tự chọn giờ thì giữ nguyên
+    const own = (await ok(newJob(cashier, { lines, items, promisedAt: Date.UTC(2026, 11, 15, 20, 0, 0) }))).job;
+    expect(own.promisedAt).toBe(Date.UTC(2026, 11, 15, 20, 0, 0));
+    // tiệm mở qua đêm 18:00–02:00: 03:00 → 18:00 cùng ngày
+    await owner.ok('PUT', '/shop', { name: 'Giặt Là Thử', timezone: 'Asia/Ho_Chi_Minh', expressPct: 50, openTime: '18:00', closeTime: '02:00' });
+    const night = (await ok(newJob(cashier, { lines, items, express: true }))).job;
+    expect(night.promisedAt).toBe(Date.UTC(2026, 11, 16, 11, 0, 0));
+    expect(await code(owner.req('PUT', '/shop', { name: 'X', openTime: '25:00' }))).toBe(422);
+  });
+
   it('BR-07 mô tả từng món, đếm món lúc nhận; thêm tem sau phải có lý do', async () => {
     const j = (await ok(newJob(cashier))).job;
     expect(j.items[2]).toMatchObject({ kind: 'piece', stains: 'Vết cà phê ở tay', condition: 'Sứt 1 cúc', lineName: 'Giặt khô vest', pieces: 1 });

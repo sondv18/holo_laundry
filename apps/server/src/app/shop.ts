@@ -6,7 +6,7 @@ import { badRequest } from '../core/errors.ts';
 import { requirePerm } from './perm.ts';
 
 const KEY = 'shop';
-const DEFAULT: ShopDto = { name: 'HOLO Laundry', address: '', phone: '', timezone: '', bankBin: '', bankAccountNo: '', bankAccountName: '', paperWidth: '80', autoPrint: false, receiptFooter: 'Cảm ơn quý khách!',
+const DEFAULT: ShopDto = { name: 'HOLO Laundry', address: '', phone: '', timezone: '', openTime: '07:00', closeTime: '21:00', bankBin: '', bankAccountNo: '', bankAccountName: '', paperWidth: '80', autoPrint: false, receiptFooter: 'Cảm ơn quý khách!',
   expressPct: 50,
   storageGraceDays: 30,
   storageFeePerDay: 0,

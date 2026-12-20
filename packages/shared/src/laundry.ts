@@ -576,6 +576,33 @@ export function dayOf(ms: number, timeZone?: string): string {
   return `${get('year')}-${get('month')}-${get('day')}`;
 }
 
+/** "07:30" → 450 phút trong ngày; sai dạng → null. */
+export function minutesOfHHMM(v: string): number | null {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(v.trim());
+  if (!m) return null;
+  const h = Number(m[1]);
+  const mi = Number(m[2]);
+  return h < 24 && mi < 60 ? h * 60 + mi : null;
+}
+
+/**
+ * Dời giờ hẹn trả vào giờ mở cửa (BR-06): đang mở thì giữ nguyên (tính cả phút đóng cửa),
+ * đang đóng thì dời sang giờ mở cửa kế tiếp. Hỗ trợ tiệm mở qua đêm (đóng < mở, ví dụ 18:00–02:00).
+ * Giờ mở = giờ đóng hoặc giờ sai dạng: coi như mở cả ngày.
+ */
+export function fitOpeningHours(ms: number, openTime: string, closeTime: string, timeZone?: string): number {
+  const open = minutesOfHHMM(openTime);
+  const close = minutesOfHHMM(closeTime);
+  if (open === null || close === null || open === close) return ms;
+  const p = new Intl.DateTimeFormat('en-GB', { timeZone: timeZone || undefined, hourCycle: 'h23', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date(ms));
+  const get = (k: string) => Number(p.find((x) => x.type === k)!.value);
+  const now = get('hour') * 60 + get('minute');
+  const isOpen = open < close ? now >= open && now <= close : now >= open || now <= close;
+  if (isOpen) return ms;
+  const wait = (open - now + 1440) % 1440;
+  return ms - (ms % 60_000) + wait * 60_000;
+}
+
 /** Hoa hồng một dòng (BR-22): phần trăm trên tiền sau giảm giá, hoặc cố định mỗi đơn vị (kg tính theo kg làm tròn lên). */
 export function lineCommission(kind: CommissionKind, value: number, amountAfterDiscount: number, units: number): number {
   return kind === 'percent' ? Math.round((amountAfterDiscount * Math.min(value, 100)) / 100) : value * units;

@@ -41,7 +41,7 @@ Bảng chuyển (`JOB_FLOW`, `packages/shared/src/laundry.ts`): `received → wa
 | BR-03 | Mọi thao tác tạo chứng từ (tạo đơn, cọc, thu tiền, trả đồ, hoàn tiền, duyệt bồi thường, tạo mẻ, ghi hóa chất, nhập kho) mang `clientKey`; gửi lại cùng khóa trả về kết quả cũ, không tạo thêm |
 | BR-04 | Dòng **theo kg**: tiền = giá/kg × cân tính tiền, cân tính tiền = max(cân thật, cân tối thiểu của dịch vụ), làm tròn đến đồng. Dòng **theo món**: giá × số món. Dòng **phụ phí** (giao tận nhà, tẩy thêm…) cần tên và giá. Giá khác bảng giá cần quyền `job.price`. Dịch vụ đã tắt không dùng được |
 | BR-05 | Ảnh tình trạng: JPEG, PNG hoặc WebP, tối đa 1,5 MB mỗi ảnh (giao diện tự thu nhỏ), tối đa 12 ảnh mỗi đơn, lưu trong cơ sở dữ liệu (nằm trong bản sao lưu) |
-| BR-06 | **Giặt nhanh**: phụ thu theo % trong Cài đặt (mặc định 50%), lưu cố định trên đơn lúc nhận; chỉ tính trên dòng dịch vụ, không tính trên phụ phí. Hẹn trả bỏ trống thì tự tính = thời gian làm dài nhất của các dịch vụ, giặt nhanh còn một nửa |
+| BR-06 | **Giặt nhanh**: phụ thu theo % trong Cài đặt (mặc định 50%), lưu cố định trên đơn lúc nhận; chỉ tính trên dòng dịch vụ, không tính trên phụ phí. Hẹn trả bỏ trống thì tự tính = thời gian làm dài nhất của các dịch vụ, giặt nhanh còn một nửa; giờ tự tính rơi vào lúc tiệm đóng cửa thì dời sang giờ mở cửa kế tiếp (giờ mở/đóng cửa trong Cài đặt, mặc định 07:00–21:00, đóng sớm hơn mở là tiệm mở qua đêm) |
 | BR-07 | Mỗi tem ghi loại (túi hoặc món lẻ), dòng dịch vụ, mô tả, **số món**, cân, chất liệu, màu, vết bẩn, tình trạng. Tổng số món là con số đối chiếu khi trả. Tem phải gắn với dòng dịch vụ, không gắn với phụ phí. Thêm tem sau khi nhận phải có lý do |
 
 ### 2.2. Trạng thái và lịch sử

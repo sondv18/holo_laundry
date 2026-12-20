@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { describe, expect, it } from 'vitest';
-import { billedGrams, compensationCapOf, countWords, expressFeeOf, fmtKg, jobDue, lineAmount, movingAverageCost, normalizeSearch, partialRequired, roleCan, splitDiscount, storageDaysOf, translate } from './index.ts';
+import { billedGrams, compensationCapOf, countWords, expressFeeOf, fitOpeningHours, fmtKg, jobDue, lineAmount, movingAverageCost, normalizeSearch, partialRequired, roleCan, splitDiscount, storageDaysOf, translate } from './index.ts';
 
 describe('shared', () => {
   it('chuẩn hóa tìm kiếm và đếm chữ tiếng Việt', () => {
@@ -44,6 +44,32 @@ describe('shared', () => {
     expect(movingAverageCost(0, 0, 5, 90000)).toBe(90000);
     const s = splitDiscount([100000, 50000, 1], 10001);
     expect(s.reduce((a, b) => a + b, 0)).toBe(10001);
+  });
+
+  it('BR-06 hẹn trả dời vào giờ mở cửa (múi giờ của tiệm, kể cả mở qua đêm)', () => {
+    const TZ = 'Asia/Ho_Chi_Minh';
+    // giờ Việt Nam = UTC+7
+    const vn = (d: number, h: number, m = 0, s = 0) => Date.UTC(2026, 11, d, h - 7, m, s);
+    // tiệm 07:00–21:00
+    expect(fitOpeningHours(vn(16, 10, 15), '07:00', '21:00', TZ)).toBe(vn(16, 10, 15));
+    expect(fitOpeningHours(vn(16, 7), '07:00', '21:00', TZ)).toBe(vn(16, 7));
+    expect(fitOpeningHours(vn(16, 21, 0, 30), '07:00', '21:00', TZ)).toBe(vn(16, 21, 0, 30));
+    expect(fitOpeningHours(vn(16, 3, 0, 12), '07:00', '21:00', TZ)).toBe(vn(16, 7));
+    expect(fitOpeningHours(vn(16, 6, 59), '07:00', '21:00', TZ)).toBe(vn(16, 7));
+    expect(fitOpeningHours(vn(16, 21, 1), '07:00', '21:00', TZ)).toBe(vn(17, 7));
+    expect(fitOpeningHours(vn(16, 23, 45), '07:00', '21:00', TZ)).toBe(vn(17, 7));
+    // qua nửa đêm sang ngày mới, qua cuối tháng và cuối năm
+    expect(fitOpeningHours(vn(31, 22, 30), '07:30', '20:00', TZ)).toBe(Date.UTC(2027, 0, 1, 0, 30));
+    // tiệm mở qua đêm 18:00–02:00
+    expect(fitOpeningHours(vn(16, 23), '18:00', '02:00', TZ)).toBe(vn(16, 23));
+    expect(fitOpeningHours(vn(16, 1, 30), '18:00', '02:00', TZ)).toBe(vn(16, 1, 30));
+    expect(fitOpeningHours(vn(16, 3), '18:00', '02:00', TZ)).toBe(vn(16, 18));
+    expect(fitOpeningHours(vn(16, 17, 59), '18:00', '02:00', TZ)).toBe(vn(16, 18));
+    // mở cả ngày hoặc giờ sai dạng: giữ nguyên
+    expect(fitOpeningHours(vn(16, 3), '00:00', '00:00', TZ)).toBe(vn(16, 3));
+    expect(fitOpeningHours(vn(16, 3), '', '21:00', TZ)).toBe(vn(16, 3));
+    // múi giờ khác: 03:00 UTC ở tiệm theo giờ UTC
+    expect(fitOpeningHours(Date.UTC(2026, 11, 16, 3), '07:00', '21:00', 'UTC')).toBe(Date.UTC(2026, 11, 16, 7));
   });
 
   it('dịch câu có tham số', () => {
