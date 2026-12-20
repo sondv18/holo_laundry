@@ -25,7 +25,7 @@ import {
   type StaffDto,
 } from '@laundry/shared';
 import { api } from '../lib/api.ts';
-import { t } from '../lib/i18n.ts';
+import { t, tMsg } from '../lib/i18n.ts';
 import { fmtVnd, fromLocal, toLocal } from '../lib/format.ts';
 import { toast, useApp } from '../lib/store.ts';
 import { useAct } from '../lib/act.ts';
@@ -152,7 +152,7 @@ export default function JobNew() {
       }),
     );
     if (!r) return;
-    for (const w of r.warnings) toast(w, 'info');
+    for (const w of r.warnings) toast(tMsg(w), 'info');
     for (const p of photos) await api.post(`/jobs/${r.job.id}/photos`, { kind: 'intake', dataUrl: p }).catch(() => toast(t('Một ảnh chưa lưu được, thêm lại ở chi tiết đơn'), 'error'));
     toast(t('Đã nhận đơn {code}', { code: r.job.code }));
     if (autoPrint) void printJob(r.job.id, 'receipt').then(() => printJob(r.job.id, 'tags'));

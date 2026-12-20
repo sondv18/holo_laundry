@@ -789,6 +789,7 @@ export const EN: Record<string, string> = {
   'Món phải gắn với dịch vụ giặt, không gắn với phụ phí': 'Items must be linked to a laundry service, not a fee',
   'Tiền cọc lớn hơn tiền đơn': 'Deposit is more than the order amount',
   'Giờ hẹn trả đã qua': 'The promised time has passed',
+  'Giờ hẹn trả ngoài giờ mở cửa': 'The promised time is outside opening hours',
   'Cọc khi nhận đồ': 'Deposit at intake',
   'Đơn đã trả một phần, không sửa dịch vụ được nữa': 'Part of the order was returned, services can no longer be edited',
   'Dòng dịch vụ': 'Service line',

@@ -36,4 +36,12 @@ describe('i18n', () => {
     }
     expect(hits).toEqual([]);
   });
+
+  it('cảnh báo máy chủ trả về (warnings) đều có bản tiếng Anh', () => {
+    const missing: string[] = [];
+    for (const f of files(path.resolve(__dirname, '../apps/server/src'))) {
+      for (const m of fs.readFileSync(f, 'utf8').matchAll(/warnings\.push\(\s*'((?:[^'\\]|\\.)*)'/g)) if (!(unescape(m[1]!) in EN)) missing.push(m[1]!);
+    }
+    expect(missing).toEqual([]);
+  });
 });

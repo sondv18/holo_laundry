@@ -566,6 +566,7 @@ export function createJob(ctx: AppContext, actor: Actor, i: z.infer<typeof JobCr
     if (h > 0) promisedAt = fitOpeningHours(now + Math.ceil((i.express ? h / 2 : h) * HOUR_MS), shop.openTime, shop.closeTime, shop.timezone || undefined);
   }
   if (promisedAt && promisedAt < now) warnings.push('Giờ hẹn trả đã qua');
+  else if (promisedAt && fitOpeningHours(promisedAt, shop.openTime, shop.closeTime, shop.timezone || undefined) !== promisedAt) warnings.push('Giờ hẹn trả ngoài giờ mở cửa');
   const id = uuidv7();
   ctx.db.tx(() => {
     const customerId = resolveCustomer(ctx, i);

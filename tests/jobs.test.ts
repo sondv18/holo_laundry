@@ -194,6 +194,11 @@ describe('nhận đồ', () => {
     // khách tự chọn giờ thì giữ nguyên
     const own = (await ok(newJob(cashier, { lines, items, promisedAt: Date.UTC(2026, 11, 15, 20, 0, 0) }))).job;
     expect(own.promisedAt).toBe(Date.UTC(2026, 11, 15, 20, 0, 0));
+    // khách hẹn 03:00 sáng (giờ VN): vẫn lưu theo ý khách nhưng cảnh báo ngoài giờ mở cửa
+    const late = await ok(newJob(cashier, { lines, items, promisedAt: Date.UTC(2026, 11, 15, 20, 0, 0) }));
+    expect(late.warnings).toContain('Giờ hẹn trả ngoài giờ mở cửa');
+    const inHours = await ok(newJob(cashier, { lines, items, promisedAt: Date.UTC(2026, 11, 16, 3, 0, 0) }));
+    expect(inHours.warnings ?? []).not.toContain('Giờ hẹn trả ngoài giờ mở cửa');
     // tiệm mở qua đêm 18:00–02:00: 03:00 → 18:00 cùng ngày
     await owner.ok('PUT', '/shop', { name: 'Giặt Là Thử', timezone: 'Asia/Ho_Chi_Minh', expressPct: 50, openTime: '18:00', closeTime: '02:00' });
     const night = (await ok(newJob(cashier, { lines, items, express: true }))).job;
