@@ -1,6 +1,6 @@
 {
   "name": "holo-laundry",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
   "type": "module",
   "description": "HOLO Laundry - quản lý tiệm giặt là: đơn giặt nhiều trạng thái, cân kg hoặc đếm món, tem từng túi, mẻ giặt, hóa chất, trả từng phần, bồi thường, tiền công, thu chi; chạy trên máy hoặc trên VPS",
