@@ -603,6 +603,13 @@ export function fitOpeningHours(ms: number, openTime: string, closeTime: string,
   return ms - (ms % 60_000) + wait * 60_000;
 }
 
+/** "yyyy-mm-dd HH:MM" theo múi giờ (xuất Excel; không dùng toISOString vì là giờ UTC). */
+export function dateTimeOf(ms: number, timeZone?: string): string {
+  const p = new Intl.DateTimeFormat('en-CA', { timeZone: timeZone || undefined, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date(ms));
+  const get = (k: string) => p.find((x) => x.type === k)!.value;
+  return `${get('year')}-${get('month')}-${get('day')} ${get('hour')}:${get('minute')}`;
+}
+
 /** Hoa hồng một dòng (BR-22): phần trăm trên tiền sau giảm giá, hoặc cố định mỗi đơn vị (kg tính theo kg làm tròn lên). */
 export function lineCommission(kind: CommissionKind, value: number, amountAfterDiscount: number, units: number): number {
   return kind === 'percent' ? Math.round((amountAfterDiscount * Math.min(value, 100)) / 100) : value * units;

@@ -28,9 +28,9 @@ export function fmtAgo(ms: number): string {
   return fmtDateTime(ms);
 }
 
-/** Ngày hôm nay theo giờ máy, dạng yyyy-mm-dd. */
-export function todayIso(): string {
-  const d = new Date();
+/** Ngày (yyyy-mm-dd) theo giờ máy của một thời điểm; mặc định hôm nay. Không dùng toISOString (giờ UTC). */
+export function todayIso(ms?: number): string {
+  const d = ms === undefined ? new Date() : new Date(ms);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 

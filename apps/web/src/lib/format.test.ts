@@ -17,3 +17,14 @@ describe('định dạng số', () => {
     expect(fmtNum(-1.5)).toBe('-1,5');
   });
 });
+
+describe('ngày theo giờ máy', () => {
+  it('todayIso(ms) lấy ngày theo giờ máy, không theo UTC; fmtDate ra dd/mm/yyyy', async () => {
+    const { fmtDate, todayIso } = await import('./format.ts');
+    const ms = Date.UTC(2026, 11, 19, 23, 30);
+    const d = new Date(ms);
+    const want = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    expect(todayIso(ms)).toBe(want);
+    expect(fmtDate(todayIso(ms))).toMatch(/^\d{2}\/12\/2026$/);
+  });
+});

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { describe, expect, it } from 'vitest';
-import { billedGrams, compensationCapOf, countWords, expressFeeOf, fitOpeningHours, fmtKg, jobDue, lineAmount, movingAverageCost, normalizeSearch, partialRequired, roleCan, splitDiscount, storageDaysOf, translate } from './index.ts';
+import { billedGrams, dateTimeOf, dayOf, compensationCapOf, countWords, expressFeeOf, fitOpeningHours, fmtKg, jobDue, lineAmount, movingAverageCost, normalizeSearch, partialRequired, roleCan, splitDiscount, storageDaysOf, translate } from './index.ts';
 
 describe('shared', () => {
   it('chuẩn hóa tìm kiếm và đếm chữ tiếng Việt', () => {
@@ -70,6 +70,15 @@ describe('shared', () => {
     expect(fitOpeningHours(vn(16, 3), '', '21:00', TZ)).toBe(vn(16, 3));
     // múi giờ khác: 03:00 UTC ở tiệm theo giờ UTC
     expect(fitOpeningHours(Date.UTC(2026, 11, 16, 3), '07:00', '21:00', 'UTC')).toBe(Date.UTC(2026, 11, 16, 7));
+  });
+
+  it('ngày giờ xuất Excel theo múi giờ của tiệm, không theo UTC', () => {
+    // 23:30 ngày 19/12 giờ UTC = 06:30 sáng 20/12 giờ Việt Nam
+    const ms = Date.UTC(2026, 11, 19, 23, 30);
+    expect(dayOf(ms, 'Asia/Ho_Chi_Minh')).toBe('2026-12-20');
+    expect(dateTimeOf(ms, 'Asia/Ho_Chi_Minh')).toBe('2026-12-20 06:30');
+    expect(dateTimeOf(ms, 'UTC')).toBe('2026-12-19 23:30');
+    expect(dateTimeOf(Date.UTC(2026, 11, 19, 17, 0), 'Asia/Ho_Chi_Minh')).toBe('2026-12-20 00:00');
   });
 
   it('dịch câu có tham số', () => {

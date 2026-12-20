@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Báo cáo theo khoảng ngày (ngày, tuần, tháng) và xuất Excel cho báo cáo, bảng tiền công.
 import ExcelJS from 'exceljs';
-import { INCIDENT_KIND_LABELS, JOB_STATUS_LABELS, PAY_METHODS, PAY_METHOD_LABELS, dayOf, fmtKg, translate, type IncidentKind, type JobListItemDto, type Lang, type PayMethod, type ReportDto } from '@laundry/shared';
+import { INCIDENT_KIND_LABELS, JOB_STATUS_LABELS, PAY_METHODS, PAY_METHOD_LABELS, dateTimeOf, dayOf, fmtKg, translate, type IncidentKind, type JobListItemDto, type Lang, type PayMethod, type ReportDto } from '@laundry/shared';
 import type { Actor, AppContext } from '../core/context.ts';
 import type { Row } from '../db/database.ts';
 import { requirePerm } from './perm.ts';
@@ -245,6 +245,7 @@ export async function reportXlsx(ctx: AppContext, actor: Actor, from: string, to
 export async function jobsXlsx(ctx: AppContext, actor: Actor, list: JobListItemDto[], lang: Lang): Promise<Buffer> {
   requirePerm(actor, 'job.view');
   const tr = (s: string) => translate(lang, s);
+  const tz = getShop(ctx).timezone || undefined;
   const wb = new ExcelJS.Workbook();
   sheet(
     wb,
@@ -253,7 +254,7 @@ export async function jobsXlsx(ctx: AppContext, actor: Actor, list: JobListItemD
     [tr('Mã đơn'), tr('Ngày nhận'), tr('Khách'), tr('Số điện thoại'), tr('Dịch vụ'), tr('Số món'), tr('Giặt nhanh'), tr('Nhân viên'), tr('Trạng thái'), tr('Hẹn trả'), tr('Phải trả'), tr('Đã trả'), tr('Còn nợ')],
     list.map((j) => [
       j.code,
-      new Date(j.createdAt).toISOString().slice(0, 10),
+      dayOf(j.createdAt, tz),
       j.customerName,
       j.customerPhone,
       j.summary,
@@ -261,7 +262,7 @@ export async function jobsXlsx(ctx: AppContext, actor: Actor, list: JobListItemD
       j.express ? tr('Có') : '',
       j.techName,
       tr(JOB_STATUS_LABELS[j.status]),
-      j.promisedAt ? new Date(j.promisedAt).toISOString().slice(0, 16).replace('T', ' ') : '',
+      j.promisedAt ? dateTimeOf(j.promisedAt, tz) : '',
       j.due,
       j.paid,
       j.debt,

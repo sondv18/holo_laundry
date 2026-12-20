@@ -7,7 +7,7 @@ import { AlertTriangle, FileSpreadsheet, Plus, Search, Shirt } from 'lucide-reac
 import { JOB_FILTERS, type JobFilter, type JobListItemDto, type JobStatus, type StaffDto } from '@laundry/shared';
 import { api, download, errMsg } from '../lib/api.ts';
 import { t } from '../lib/i18n.ts';
-import { fmtDate, fmtDateTime, fmtVnd } from '../lib/format.ts';
+import { fmtDate, fmtDateTime, fmtVnd, todayIso } from '../lib/format.ts';
 import { toast, useApp } from '../lib/store.ts';
 import { Button, Card, Empty, Input, Loading, PageHeader, Select, cx } from '../components/ui.tsx';
 import { ExpressMark, StatusBadge } from '../components/JobBits.tsx';
@@ -179,7 +179,7 @@ export function JobTable({ rows, compact }: { rows: JobListItemDto[]; compact?: 
               </td>
               {!compact && <td className="py-2 pr-3">{j.techName || <span className="text-slate-400">—</span>}</td>}
               <td className={cx('py-2 pr-3 whitespace-nowrap', j.overdue && 'font-semibold text-red-600')}>
-                {j.deliveredAt ? fmtDate(new Date(j.deliveredAt).toISOString()) : j.promisedAt ? fmtDateTime(j.promisedAt) : '—'}
+                {j.deliveredAt ? fmtDate(todayIso(j.deliveredAt)) : j.promisedAt ? fmtDateTime(j.promisedAt) : '—'}
                 {j.overdue && <div className="text-xs">{t('Trễ hẹn')}</div>}
               </td>
               {money && <td className="py-2 pr-3 text-right">{j.due ? fmtVnd(j.due) : '—'}</td>}
