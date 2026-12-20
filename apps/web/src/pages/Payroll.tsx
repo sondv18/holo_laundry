@@ -89,7 +89,9 @@ export default function Payroll() {
           <Empty title={errMsg(q.error)} />
         </Card>
       ) : !d ? (
-        <Loading />
+        <div data-tour="payroll-table">
+          <Loading />
+        </div>
       ) : (
         <>
           {d.closed.map((c) => (

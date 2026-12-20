@@ -28,6 +28,8 @@ export default function Dashboard() {
     <div className="space-y-4">
       <PageHeader title={shop.data?.name ?? 'HOLO Laundry'} subtitle={`${me.fullName} · ${t(ROLE_LABELS[me.role])}`} />
       <OnboardingChecklist />
+      {/* khung Hướng dẫn có ngay từ lúc vào màn, kể cả khi số liệu chưa về (bấm ❓ lúc đang tải không bỏ bước) */}
+      {view && !c && <div data-tour="dash-status" className="h-16 print:hidden" />}
       {view && c && (
         <div data-tour="dash-status" className="grid grid-cols-2 gap-2 sm:grid-cols-5 lg:grid-cols-10 print:hidden">
           {OPEN_STATUSES.map((s) => (
@@ -95,7 +97,9 @@ function ReportSection() {
         {p.from} → {p.to}
       </div>
       {!r ? (
-        <Loading />
+        <div data-tour="reports-stats">
+          <Loading />
+        </div>
       ) : (
         <div className="space-y-4">
           <div data-tour="reports-stats" className="grid grid-cols-2 gap-3 md:grid-cols-4">
