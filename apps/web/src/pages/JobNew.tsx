@@ -26,13 +26,13 @@ import {
 } from '@laundry/shared';
 import { api } from '../lib/api.ts';
 import { t, tMsg } from '../lib/i18n.ts';
-import { fmtVnd, fromLocal, toLocal } from '../lib/format.ts';
+import { fmtVnd } from '../lib/format.ts';
 import { toast, useApp } from '../lib/store.ts';
 import { useAct } from '../lib/act.ts';
 import { newKey } from '../lib/live.ts';
 import { printJob } from '../lib/print.ts';
 import { shrinkImage } from '../lib/image.ts';
-import { Button, Card, Field, Input, PageHeader, Select, Switch, cx } from '../components/ui.tsx';
+import { Button, Card, DateTimeInput, Field, Input, PageHeader, Select, Switch, cx } from '../components/ui.tsx';
 import { kg } from '../components/JobBits.tsx';
 
 // Gợi ý bấm nhanh; chỉ gọi t() lúc vẽ để đổi ngôn ngữ là đổi theo
@@ -405,7 +405,7 @@ export default function JobNew() {
         <Card tour="intake-promise" title={t('Hẹn trả, cọc')}>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label={t('Hẹn trả')} hint={t('Bỏ trống: tự tính theo thời gian làm của dịch vụ')}>
-              <Input type="datetime-local" value={toLocal(f.promisedAt)} onChange={(e) => setF({ ...f, promisedAt: fromLocal(e.target.value) })} />
+              <DateTimeInput value={f.promisedAt} onChange={(v) => setF({ ...f, promisedAt: v })} />
               <div className="mt-1 flex gap-1">
                 {[
                   [4, t('4 giờ')],

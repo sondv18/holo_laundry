@@ -850,6 +850,8 @@ export const EN: Record<string, string> = {
 
   // Bổ sung
   'Giờ mở cửa': 'Opening time',
+  'Giờ': 'Hour',
+  'Phút': 'Minute',
   'Giờ đóng cửa': 'Closing time',
   'Hẹn trả tự tính rơi vào lúc đóng cửa sẽ dời sang giờ mở cửa kế tiếp. Đóng sớm hơn mở: tiệm mở qua đêm.': 'An automatic ready time that falls outside opening hours moves to the next opening time. Closing earlier than opening means the shop is open overnight.',
   'Giờ dạng HH:MM': 'Time must be HH:MM',

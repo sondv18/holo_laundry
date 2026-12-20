@@ -36,7 +36,7 @@ import {
 } from '@laundry/shared';
 import { api } from '../lib/api.ts';
 import { t } from '../lib/i18n.ts';
-import { fmtDateTime, fmtVnd, fromLocal, toLocal } from '../lib/format.ts';
+import { fmtDateTime, fmtVnd } from '../lib/format.ts';
 import { toast, useApp } from '../lib/store.ts';
 import { useAct } from '../lib/act.ts';
 import { newKey } from '../lib/live.ts';
@@ -44,7 +44,7 @@ import { printJob } from '../lib/print.ts';
 import { shrinkImage } from '../lib/image.ts';
 import { QrImage } from '../components/QrImage.tsx';
 import { ExpressMark, StatusBadge, kg } from '../components/JobBits.tsx';
-import { Badge, Button, Card, Field, Input, Loading, Modal, Select, Textarea, cx } from '../components/ui.tsx';
+import { Badge, Button, Card, DateTimeInput, Field, Input, Loading, Modal, Select, Textarea, cx } from '../components/ui.tsx';
 
 const EVENT_LABELS: Record<JobEventKind, string> = {
   create: 'Nhận đồ',
@@ -847,7 +847,7 @@ function EditDialog({ job: j, onClose, onDone }: DlgProps) {
           <Input {...S('deliveryAddress')} />
         </Field>
         <Field label={t('Hẹn trả')}>
-          <Input type="datetime-local" value={toLocal(f.promisedAt)} onChange={(e) => setF({ ...f, promisedAt: fromLocal(e.target.value) })} />
+          <DateTimeInput value={f.promisedAt} onChange={(v) => setF({ ...f, promisedAt: v })} />
         </Field>
         <Field label={t('Ghi chú')}>
           <Input {...S('note')} />
