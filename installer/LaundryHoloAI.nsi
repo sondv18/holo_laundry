@@ -84,7 +84,7 @@ Section "Uninstall"
   RMDir /r "$INSTDIR"
   DeleteRegKey HKCU "${UNINSTKEY}"
   DeleteRegKey HKCU "Software\LaundryHoloAI"
-  MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Xóa luôn DỮ LIỆU (phiếu, thợ, khách hàng) và các bản sao lưu trong $LOCALAPPDATA\LaundryHoloAI ?$\n$\nChọn Không để giữ lại (khuyến nghị nếu bạn sẽ cài lại)." IDNO keep
+  MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Xóa luôn DỮ LIỆU (đơn giặt, khách hàng, thu tiền) và các bản sao lưu trong $LOCALAPPDATA\LaundryHoloAI ?$\n$\nChọn Không để giữ lại (khuyến nghị nếu bạn sẽ cài lại)." IDNO keep
     RMDir /r "$LOCALAPPDATA\LaundryHoloAI"
   keep:
 SectionEnd
