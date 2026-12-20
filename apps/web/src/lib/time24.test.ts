@@ -24,7 +24,7 @@ describe('Ô chọn giờ 24h', () => {
 });
 
 describe('Không dùng ô giờ của trình duyệt (hiện kiểu 12 giờ trên máy tiếng Việt)', () => {
-  it('giao diện không còn type="datetime-local"', async () => {
+  it('giao diện không còn type="datetime-local" / type="time"', async () => {
     const fs = await import('node:fs');
     const path = await import('node:path');
     const { fileURLToPath } = await import('node:url');
@@ -34,7 +34,7 @@ describe('Không dùng ô giờ của trình duyệt (hiện kiểu 12 giờ tr�
       for (const e of fs.readdirSync(d, { withFileTypes: true })) {
         const p = path.join(d, e.name);
         if (e.isDirectory()) walk(p);
-        else if (e.name.endsWith('.tsx') && /<(Input|input)\b[^>]*type="(datetime-local)"/.test(fs.readFileSync(p, 'utf8'))) bad.push(e.name);
+        else if (e.name.endsWith('.tsx') && /<(Input|input)\b[^>]*type="(datetime-local|time)"/.test(fs.readFileSync(p, 'utf8'))) bad.push(e.name);
       }
     };
     walk(root);

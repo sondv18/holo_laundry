@@ -11,7 +11,7 @@ import { Appearance } from '../components/Appearance.tsx';
 import { LegalSummary } from '../components/Terms.tsx';
 import { MachinesTab, ServicesTab } from './Catalog.tsx';
 import { OnboardingSettingsCard } from '../onboarding/index.ts';
-import { Button, Card, Field, Input, Loading, PageHeader, Select, Tabs, Textarea } from '../components/ui.tsx';
+import { Button, Card, Field, Input, Loading, PageHeader, Select, Tabs, Textarea, TimeInput } from '../components/ui.tsx';
 
 type Tab = 'shop' | 'services' | 'machines' | 'appearance' | 'account';
 const ALIAS: Record<string, Tab> = { about: 'account' };
@@ -105,10 +105,10 @@ function Shop() {
               <Input value={f.timezone} placeholder="Asia/Ho_Chi_Minh" onChange={(e) => setF({ ...f, timezone: e.target.value })} />
             </Field>
             <Field label={t('Giờ mở cửa')}>
-              <Input type="time" value={f.openTime} onChange={(e) => setF({ ...f, openTime: e.target.value })} />
+              <TimeInput step={15} value={f.openTime} onChange={(v) => setF({ ...f, openTime: v })} />
             </Field>
             <Field label={t('Giờ đóng cửa')} hint={t('Hẹn trả tự tính rơi vào lúc đóng cửa sẽ dời sang giờ mở cửa kế tiếp. Đóng sớm hơn mở: tiệm mở qua đêm.')}>
-              <Input type="time" value={f.closeTime} onChange={(e) => setF({ ...f, closeTime: e.target.value })} />
+              <TimeInput step={15} value={f.closeTime} onChange={(v) => setF({ ...f, closeTime: v })} />
             </Field>
           </div>
         </Card>
