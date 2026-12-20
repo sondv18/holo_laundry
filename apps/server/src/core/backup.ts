@@ -13,6 +13,12 @@ export interface BackupOptions {
   keep: number;
 }
 
+/** Ngày theo giờ máy chạy phần mềm, dạng yyyymmdd (tên file nhật ký; không dùng toISOString vì đó là giờ UTC). */
+export function localDay(d = new Date()): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`;
+}
+
 export function backupOptions(dataDir: string): BackupOptions {
   const keep = Number(process.env.LD_BACKUP_KEEP ?? 14);
   return {
