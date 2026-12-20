@@ -119,7 +119,7 @@ export const EN: Record<string, string> = {
   'Số điện thoại': 'Phone',
   'Quản lý': 'Manager',
 
-  // Giai đoạn 1: xoay tua, phiếu
+  // Dịch vụ, bảng giá
   'Mã QR': 'QR code',
   '+ Thêm dịch vụ': '+ Add service',
   'Chưa có dịch vụ nào.': 'No services yet.',
@@ -296,14 +296,6 @@ export const EN: Record<string, string> = {
   'Lưu thay đổi': 'Save changes',
   'Đổi mật khẩu · {name}': 'Change password · {name}',
 
-  // Gộp xoay tua
-
-  // Kéo thả xoay tua
-
-  // Báo thiếu thợ
-
-  // Phiếu gọn
-
   // Nhiều dịch vụ
   'Đã bật {name}': '{name} turned on',
   'Đã tắt, bấm để bật': 'Turned off, click to turn on',
@@ -322,7 +314,7 @@ export const EN: Record<string, string> = {
   // Lương cứng 2
   'Chưa có thưởng, phạt, tạm ứng trong kỳ.': 'No bonuses, penalties or advances in this period.',
 
-  // NV không phải thợ
+  // Lương cứng 3
   'Lương cứng/tháng': 'Base salary/month',
   'Lương cứng mỗi tháng': 'Monthly base salary',
 
