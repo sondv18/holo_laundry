@@ -17,7 +17,7 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("HOLO Laundry")]
 [assembly: AssemblyProduct("HOLO Laundry")]
-[assembly: AssemblyDescription("Quan ly quan cat toc - GPL-3.0-or-later")]
+[assembly: AssemblyDescription("Quan ly tiem giat la - GPL-3.0-or-later")]
 [assembly: AssemblyCopyright("HOLO Laundry contributors - GPL-3.0-or-later")]
 
 namespace LaundryHoloAI
