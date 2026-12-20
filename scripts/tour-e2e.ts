@@ -12,7 +12,7 @@
 //   node scripts/tour-e2e.ts
 import fs from 'node:fs';
 import path from 'node:path';
-import { chromium, type Browser, type BrowserContext, type Page } from 'playwright-core';
+import { chromium, type Browser, type BrowserContext, type Page, type Route } from 'playwright-core';
 import { FULL_JOURNEY, TOURS } from '../apps/web/src/onboarding/tours/index.ts';
 import { journeySegments, stepsForDevice, visibleTours } from '../apps/web/src/onboarding/registry.ts';
 
@@ -268,6 +268,83 @@ async function runJourney(page: Page, label: string, viewer: { role: string; per
   }
 }
 
+/** Tổng "Bước x/y" của tour đang mở. */
+const totalOf = (p: Pop | null) => /(?:Bước|Step) \d+\/(\d+)/.exec(p?.progress ?? '')?.[1] ?? '';
+
+/** ❓ > "Chỉ màn này" (hoặc ❓ mở thẳng tour khi màn không thuộc hành trình), trả về popover đầu tiên. */
+async function helpOnlyHere(page: Page, route: string, waitIdle: boolean): Promise<Pop | null> {
+  await page.goto(BASE + route);
+  if (waitIdle) await page.waitForLoadState('networkidle').catch(() => {});
+  const help = page.locator('[data-tour="onb-help"]:visible').first();
+  if (!(await help.waitFor({ state: 'visible', timeout: 10000 }).then(() => true, () => false))) return null;
+  await help.click();
+  // màn không thuộc hành trình: ❓ mở thẳng tour của màn, không có menu
+  const only = page.locator('[data-onb-help="only-here"]');
+  const pop = page.locator('.driver-popover');
+  await Promise.race([only.waitFor({ state: 'visible', timeout: 6000 }), pop.waitFor({ state: 'visible', timeout: 6000 })]).catch(() => {});
+  if (await only.isVisible()) await only.click();
+  return readPop(page);
+}
+
+/**
+ * Dữ liệu màn tải chậm (máy yếu, mạng LAN): bấm ❓ lúc màn còn đang tải thì bước tùy chọn vẫn phải được tính,
+ * tổng "Bước x/y" bằng lúc đã tải xong. Kiểm mọi màn có bước tùy chọn mà vai trò này thấy.
+ */
+async function slowScreens(page: Page, label: string, viewer: { role: string; permissions: string[] }, desktop: boolean) {
+  const slow = async (route: Route) => {
+    if (/\/api\/v1\/auth\//.test(route.request().url())) return route.continue().catch(() => undefined);
+    await new Promise((r) => setTimeout(r, 1500));
+    await route.continue().catch(() => undefined);
+  };
+  const seen = new Set<string>();
+  const check = async (what: string, open: (waitIdle: boolean) => Promise<Pop | null>) => {
+    const fast = await open(true);
+    await page.locator('.driver-popover-close-btn').click().catch(() => {});
+    await page.route(/\/api\/v1\//, slow);
+    const got = await open(false);
+    await page.unroute(/\/api\/v1\//, slow);
+    if (!fast || !got) errors.push(`[${label}] tải chậm ${what}: không mở được tour`);
+    else if (got.step !== fast.step || totalOf(got) !== totalOf(fast)) errors.push(`[${label}] tải chậm ${what}: lúc đang tải được "${got.step} ${got.progress}", tải xong là "${fast.step} ${fast.progress}"`);
+    else console.log(`  ${label} tải chậm ${what}: ${got.progress}`);
+    await page.locator('.driver-popover-close-btn').click().catch(() => {});
+  };
+  for (const tour of visibleTours(TOURS, viewer)) {
+    const route = tour.routes?.[0];
+    if (!route || !stepsForDevice(tour, desktop).some((s) => s.optional)) continue;
+    // mở tour từ trang Hướng dẫn: chuyển sang màn của tour lúc dữ liệu chưa về
+    await check(`tour ${tour.id}`, async (waitIdle) => {
+      await page.goto(BASE + '/guide');
+      await page.locator(`[data-guide-tour="${tour.id}"] button`).click();
+      if (waitIdle) await page.waitForLoadState('networkidle').catch(() => {});
+      return readPop(page);
+    });
+    // ❓ > "Chỉ màn này" ngay khi vào màn
+    if (seen.has(route)) continue;
+    seen.add(route);
+    await check(`❓ ${route}`, (waitIdle) => helpOnlyHere(page, route, waitIdle));
+  }
+}
+
+/** Tour Bảng giá / Máy giặt: bấm tab thật (bản ghi hiện ra) thì tổng "Bước x/y" không đổi. */
+async function openTab(page: Page, label: string, viewer: { role: string; permissions: string[] }) {
+  for (const [tourId, tabLabel] of [['services', 'Bảng giá dịch vụ'], ['machines', 'Máy giặt, máy sấy']] as const) {
+    if (!visibleTours(TOURS, viewer).some((t) => t.id === tourId)) continue;
+    await page.goto(BASE + '/guide');
+    await page.locator(`[data-guide-tour="${tourId}"] button`).click();
+    const p = await readPop(page);
+    if (p?.step !== `${tourId}:0`) {
+      errors.push(`[${label}] tour ${tourId}: bước đầu là "${p?.step}"`);
+      continue;
+    }
+    await page.locator('[data-tour="settings-tabs"]').getByRole('tab', { name: tabLabel }).or(page.locator('[data-tour="settings-tabs"] button', { hasText: tabLabel })).first().click();
+    await page.waitForFunction((x) => document.querySelector('.driver-popover')?.getAttribute('data-tour-step') !== x, p.step, { timeout: 15000 }).catch(() => {});
+    const q = await readPop(page);
+    if (q?.step !== `${tourId}:1` || totalOf(q) !== totalOf(p)) errors.push(`[${label}] tour ${tourId}: sau khi bấm tab được "${q?.step} ${q?.progress}", trước đó "${p.progress}"`);
+    else console.log(`  ${label} bấm tab ${tourId}: ${p.progress} → ${q.progress}`);
+    await page.locator('.driver-popover-close-btn').click().catch(() => {});
+  }
+}
+
 const browser = await launch();
 try {
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
@@ -283,6 +360,8 @@ try {
       await checkSelectors(page, label, me, vp.desktop);
       await runTours(page, label, me);
       await runJourney(page, label, me, vp.desktop);
+      await openTab(page, label, me);
+      await slowScreens(page, label, me, vp.desktop);
       await ctx.close();
     }
   }
