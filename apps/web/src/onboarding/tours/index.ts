@@ -308,6 +308,36 @@ const jobs: TourDef = {
   ],
 };
 
+const customers: TourDef = {
+  id: 'customers',
+  title: 'Khách hàng và lịch sử đơn',
+  screen: 'Danh bạ khách',
+  summary: 'Tìm khách quen, ghi chú cách giặt riêng, lịch sử đơn giặt, công nợ, tổng chi tiêu.',
+  routes: ['/customers'],
+  perms: ['customer.manage'],
+  steps: [
+    {
+      target: 'customers-search',
+      route: '/customers',
+      title: 'Tìm khách',
+      body: 'Gõ số điện thoại hoặc tên. Khách được tự lưu khi nhận đồ, nên thường không cần thêm tay.',
+      side: 'bottom',
+    },
+    {
+      target: 'customers-add',
+      title: 'Thêm khách',
+      body: 'Thêm trước khách quen hoặc khách giao nhận tận nhà: số điện thoại, tên và ghi chú như đồ trắng giặt riêng, không dùng nước xả, gọi trước khi giao.',
+      side: 'left',
+    },
+    {
+      target: 'customers-list',
+      title: 'Danh sách khách',
+      body: 'Số lần đến, tổng chi tiêu và lần gần nhất. Bấm một dòng để xem lịch sử đơn giặt: trạng thái, số tiền, đơn còn nợ; bấm một đơn để mở đơn đó.',
+      side: 'top',
+    },
+  ],
+};
+
 const cash: TourDef = {
   id: 'cash',
   title: 'Thu chi và kiểm két',
@@ -423,19 +453,20 @@ const appearance: TourDef = {
 };
 
 // Chưa có tour "Có gì mới": 0.1.0 là bản đầu tiên. Bản sau thêm TourDef với whatsNewVersion (xem docs/onboarding.md).
-export const TOURS: TourDef[] = [welcome, shop, services, machines, staff, supplies, intake, board, batches, jobs, cash, reports, payroll, appearance];
+export const TOURS: TourDef[] = [welcome, shop, services, machines, staff, supplies, intake, board, batches, jobs, customers, cash, reports, payroll, appearance];
 
 /**
  * Hành trình đầy đủ theo đường đi của một túi đồ trong tiệm giặt: cài đặt tiệm → bảng giá dịch vụ → máy giặt
- * → nhân viên → hóa chất → nhận đồ (phiếu, tem) → bảng việc → mẻ giặt → trả đồ, thu tiền → thu chi → báo cáo → tiền công.
+ * → nhân viên → hóa chất → nhận đồ (phiếu, tem) → bảng việc → mẻ giặt → trả đồ, thu tiền → khách hàng → thu chi → báo cáo
+ * → tiền công.
  * Màn người dùng không có quyền thì tự bỏ qua (nhân viên giặt: Tổng quan → Bảng việc → Mẻ giặt → Trả đồ → Tiền công;
- * thu ngân: Tổng quan → Nhận đồ → Bảng việc → Mẻ giặt → Trả đồ → Tiền công).
+ * thu ngân: Tổng quan → Nhận đồ → Bảng việc → Mẻ giặt → Trả đồ → Khách hàng → Tiền công).
  */
 export const FULL_JOURNEY: JourneyDef = {
   id: 'journey-full',
   title: 'Hướng dẫn đầy đủ',
   summary: 'Đi lần lượt qua các màn chính, từ cài đặt tiệm, bảng giá, máy giặt tới nhận đồ, giặt, trả đồ, thu tiền và xem báo cáo.',
-  tourIds: ['welcome', 'shop', 'services', 'machines', 'staff', 'supplies', 'intake', 'board', 'batches', 'jobs', 'cash', 'reports', 'payroll'],
+  tourIds: ['welcome', 'shop', 'services', 'machines', 'staff', 'supplies', 'intake', 'board', 'batches', 'jobs', 'customers', 'cash', 'reports', 'payroll'],
   autoStartRoles: ['owner'],
 };
 export const JOURNEYS: JourneyDef[] = [FULL_JOURNEY];

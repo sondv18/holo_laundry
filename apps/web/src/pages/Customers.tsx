@@ -36,16 +36,17 @@ export default function Customers() {
         title={t('Khách hàng')}
         subtitle={t('Khách tự lưu khi nhận đồ. Mở khách để xem lịch sử đơn, tổng chi tiêu.')}
         actions={
-          <Button onClick={() => setOpen('new')}>
+          <Button data-tour="customers-add" onClick={() => setOpen('new')}>
             <Plus size={16} /> {t('Thêm khách')}
           </Button>
         }
       />
-      <div className="relative mb-4 max-w-md">
+      <div data-tour="customers-search" className="relative mb-4 max-w-md">
         <Search size={16} className="absolute left-3 top-3 text-slate-400" />
         <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Tìm số điện thoại hoặc tên')} className="pl-9" inputMode="search" />
       </div>
       <Card>
+        <div data-tour="customers-list">
         {!list.data ? (
           <Loading />
         ) : list.data.length === 0 ? (
@@ -79,6 +80,7 @@ export default function Customers() {
             </table>
           </div>
         )}
+        </div>
       </Card>
       {open && <CustomerDialog id={open === 'new' ? null : open} onClose={() => setOpen(null)} />}
     </div>

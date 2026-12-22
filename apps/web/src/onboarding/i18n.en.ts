@@ -219,6 +219,19 @@ const en: Record<string, string> = {
   'Hướng dẫn theo từng màn': 'Guides by screen',
   'Xem lại một màn riêng lẻ.': 'Replay a single screen.',
   'Chạy liền mạch qua {n} màn; màn tài khoản của bạn không dùng sẽ tự bỏ qua.': 'Runs through {n} screens in one go; screens your account cannot use are skipped.',
+  // Tour: Khách hàng
+  'Khách hàng và lịch sử đơn': 'Customers and order history',
+  'Danh bạ khách': 'Customers',
+  'Tìm khách quen, ghi chú cách giặt riêng, lịch sử đơn giặt, công nợ, tổng chi tiêu.': 'Find regulars, special washing notes, order history, unpaid balances, total spend.',
+  'Tìm khách': 'Find a customer',
+  'Gõ số điện thoại hoặc tên. Khách được tự lưu khi nhận đồ, nên thường không cần thêm tay.':
+    'Type a phone number or name. Customers are saved automatically at intake, so you rarely need to add them by hand.',
+  'Thêm khách': 'Add customer',
+  'Thêm trước khách quen hoặc khách giao nhận tận nhà: số điện thoại, tên và ghi chú như đồ trắng giặt riêng, không dùng nước xả, gọi trước khi giao.':
+    'Add regulars or pickup-and-delivery customers ahead of time: phone number, name and notes such as wash whites separately, no softener, call before delivery.',
+  'Danh sách khách': 'Customer list',
+  'Số lần đến, tổng chi tiêu và lần gần nhất. Bấm một dòng để xem lịch sử đơn giặt: trạng thái, số tiền, đơn còn nợ; bấm một đơn để mở đơn đó.':
+    'Visits, total spend and last visit. Click a row for the order history: status, amount, unpaid orders; click an order to open it.',
 };
 
 export default en;
