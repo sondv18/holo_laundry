@@ -182,7 +182,10 @@ function SupplyDialog({ part, onClose }: { part: SupplyDto | null; onClose: () =
           <Input type="number" min={0} value={f.minStock} onChange={(e) => setF({ ...f, minStock: num(e.target.value) })} />
         </Field>
         <div className="flex items-end pb-2">
-          <Switch checked={f.active ?? true} onChange={(v) => setF({ ...f, active: v })} label={t('Đang dùng')} />
+          <label className="flex items-center gap-2 text-sm">
+            <Switch checked={f.active ?? true} onChange={(v) => setF({ ...f, active: v })} label={t('Đang dùng')} />
+            <span>{t('Đang dùng')}</span>
+          </label>
         </div>
       </div>
     </Modal>

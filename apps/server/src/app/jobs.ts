@@ -687,7 +687,7 @@ export function editLines(ctx: AppContext, actor: Actor, id: string, i: z.infer<
       } else insertLine(ctx, id, l, k);
     });
     const before = old.map((o) => ({ name: o.name, kind: o.kind, qty: o.qty, price: o.price, amount: o.amount }));
-    jobEvent(ctx, actor, id, 'lines', null, null, `${i.reason}: ${old.reduce((a, o) => a + (o.amount as number), 0)} → ${subtotal} đ`, { before });
+    jobEvent(ctx, actor, id, 'lines', null, null, `${i.reason}: ${old.reduce((a, o) => a + (o.amount as number), 0).toLocaleString('vi-VN')} → ${subtotal.toLocaleString('vi-VN')} đ`, { before });
     ctx.audit(actor, 'job.lines', 'job', id, { reason: i.reason, before, subtotal });
   });
   ctx.notify('jobs');
@@ -723,7 +723,7 @@ export function setDiscount(ctx: AppContext, actor: Actor, id: string, i: z.infe
     const s = sums(ctx, id);
     if (i.discount > s.subtotal + expressFeeOf(s.service, job.express_pct)) throw badRequest('Giảm giá lớn hơn tiền đơn');
     ctx.db.run('UPDATE jobs SET discount = ?, discount_reason = ?, updated_by = ?, updated_at = ? WHERE id = ?', i.discount, i.reason, actor.userId, ctx.now(), id);
-    jobEvent(ctx, actor, id, 'discount', null, null, `${job.discount} → ${i.discount} đ: ${i.reason}`);
+    jobEvent(ctx, actor, id, 'discount', null, null, `${job.discount.toLocaleString('vi-VN')} → ${i.discount.toLocaleString('vi-VN')} đ: ${i.reason}`);
     ctx.audit(actor, 'job.discount', 'job', id, { before: job.discount, after: i.discount, reason: i.reason });
   });
   ctx.notify('jobs');
@@ -876,10 +876,10 @@ export function deliver(ctx: AppContext, actor: Actor, id: string, i: z.infer<ty
     const shop = getShop(ctx);
     const m = moneyOf(ctx, job, shop);
     const paying = i.payments.reduce((a, p) => a + p.amount, 0);
-    if (paying > Math.max(m.balance, 0)) throw badRequest(`Tiền thu lớn hơn số còn phải trả: ${Math.max(m.balance, 0)} đ`);
+    if (paying > Math.max(m.balance, 0)) throw badRequest(`Tiền thu lớn hơn số còn phải trả: ${Math.max(m.balance, 0).toLocaleString('vi-VN')} đ`);
     if (final) {
       if (paying !== Math.max(m.balance, 0)) {
-        if (!i.allowDebt) throw badRequest(`Tiền thu phải bằng số còn phải trả: ${Math.max(m.balance, 0)} đ`);
+        if (!i.allowDebt) throw badRequest(`Tiền thu phải bằng số còn phải trả: ${Math.max(m.balance, 0).toLocaleString('vi-VN')} đ`);
         requirePerm(actor, 'job.price');
         if (!i.note) throw badRequest('Nhập lý do cho khách nợ');
       }
@@ -887,7 +887,7 @@ export function deliver(ctx: AppContext, actor: Actor, id: string, i: z.infer<ty
       const totalPieces = all.filter((x) => x.state !== 'lost').reduce((a, x) => a + (x.pieces as number), 0);
       const after = all.filter((x) => x.state === 'delivered').reduce((a, x) => a + (x.pieces as number), 0) + expected;
       const need = partialRequired(m.due, after, totalPieces);
-      if (m.paid + paying < need) throw badRequest(`Trả ${after}/${totalPieces} món cần thu tối thiểu ${need} đ (đã thu ${m.paid} đ)`);
+      if (m.paid + paying < need) throw badRequest(`Trả ${after}/${totalPieces} món cần thu tối thiểu ${need.toLocaleString('vi-VN')} đ (đã thu ${m.paid.toLocaleString('vi-VN')} đ)`);
     }
     for (const p of i.payments.filter((x) => x.amount > 0))
       ctx.db.run(
@@ -994,7 +994,7 @@ export function reportIncident(ctx: AppContext, actor: Actor, id: string, i: z.i
     if (item.state === 'lost') throw badRequest(`${item.tag} đã ghi thất lạc`);
     if (ctx.db.get("SELECT 1 FROM job_incidents WHERE item_id = ? AND status = 'pending'", item.id)) throw badRequest(`${item.tag} đã có sự cố chờ duyệt`);
     const cap = capOf(ctx, job, item, getShop(ctx));
-    if (i.amount > cap) throw badRequest(`Bồi thường tối đa ${cap} đ cho ${item.tag}`);
+    if (i.amount > cap) throw badRequest(`Bồi thường tối đa ${cap.toLocaleString('vi-VN')} đ cho ${item.tag}`);
     ctx.db.run(
       'INSERT INTO job_incidents(id, job_id, item_id, kind, description, amount, cap, created_by, created_at) VALUES (?,?,?,?,?,?,?,?,?)',
       uuidv7(),
@@ -1031,7 +1031,7 @@ export function decideIncident(ctx: AppContext, actor: Actor, id: string, incide
       return;
     }
     const amount = i.amount ?? (x.amount as number);
-    if (amount > (x.cap as number)) throw badRequest(`Bồi thường tối đa ${x.cap} đ`);
+    if (amount > (x.cap as number)) throw badRequest(`Bồi thường tối đa ${x.cap.toLocaleString('vi-VN')} đ`);
     let paymentId: string | null = null;
     if (amount > 0) {
       const day = shopDay(ctx, now);
@@ -1040,7 +1040,7 @@ export function decideIncident(ctx: AppContext, actor: Actor, id: string, incide
     }
     if (x.kind === 'lost') ctx.db.run("UPDATE job_items SET state = 'lost' WHERE id = ?", x.item_id);
     ctx.db.run("UPDATE job_incidents SET status = 'approved', amount = ?, decision_note = ?, payment_id = ?, decided_by = ?, decided_at = ? WHERE id = ?", amount, i.note, paymentId, actor.userId, now, x.id);
-    jobEvent(ctx, actor, id, 'incident', null, null, `Duyệt bồi thường ${amount} đ${i.note ? `: ${i.note}` : ''}`, { amount });
+    jobEvent(ctx, actor, id, 'incident', null, null, `Duyệt bồi thường ${amount.toLocaleString('vi-VN')} đ${i.note ? `: ${i.note}` : ''}`, { amount });
     ctx.audit(actor, 'incident.approve', 'job', id, { incidentId, amount });
   });
   ctx.notify('jobs');
