@@ -393,6 +393,32 @@ describe('trả đồ, tiền', () => {
     expect(r.paid).toBe(255000);
   });
 
+  it('lãi gộp chỉ trừ tiền hoàn sau khi trả đồ, không trừ cọc trả lại, tiền thừa', async () => {
+    const gross = async () => (await owner.ok('GET', `/reports?from=${DAY}&to=${DAY}`)).grossProfit as number;
+    const refund = (id: string, amount: number) => manager.req('POST', `/jobs/${id}/refund`, { clientKey: key(), method: 'cash', amount, reason: 'Trả lại khách' });
+    // Hủy phiếu, trả lại cọc: chưa từng là doanh thu
+    const a = (await ok(newJob(cashier, { deposit: { method: 'cash', amount: 200000 } }))).job;
+    await ok(manager.req('POST', `/jobs/${a.id}/cancel`, { reason: 'Khách đổi ý', refundMethod: 'cash' }));
+    expect(await gross()).toBe(0);
+    // Hoàn bớt cọc trước khi trả đồ: không giảm lãi
+    const b = (await ok(newJob(cashier, { deposit: { method: 'cash', amount: 200000 } }))).job;
+    await ok(refund(b.id, 200000));
+    expect(await gross()).toBe(0);
+    // Tiền thừa trả lại khi xong: lãi bằng đúng tiền phải trả
+    const x = (await ok(newJob(cashier, { deposit: { method: 'cash', amount: 265000 } }))).job;
+    await ok(manager.req('POST', `/jobs/${x.id}/discount`, { discount: 15000, reason: 'Khách quen' }));
+    await toReady(x.id);
+    expect((await ok(deliverAll(cashier, x.id, []))).due).toBe(250000);
+    const r = await owner.ok('GET', `/reports?from=${DAY}&to=${DAY}`);
+    expect(r.grossProfit).toBe(250000 - r.suppliesCost);
+    // Hoàn sau khi trả đồ: giảm đúng số tiền hoàn
+    await toReady(b.id);
+    await ok(deliverAll(cashier, b.id, [{ method: 'cash', amount: 265000 }]));
+    const before = await gross();
+    await ok(refund(b.id, 10000));
+    expect(await gross()).toBe(before - 10000);
+  });
+
   it('BR-19 trả hết đồ khi chưa thu đủ chỉ khi có quyền và lý do; ghi công nợ, thu nợ sau', async () => {
     const j = (await ok(newJob(cashier))).job;
     await toReady(j.id);

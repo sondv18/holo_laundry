@@ -43,6 +43,12 @@ export function report(ctx: AppContext, actor: Actor, from: string, to: string):
   );
   const cancelled = one("SELECT COUNT(*) AS n FROM jobs WHERE status = 'cancelled' AND day >= ? AND day <= ?", from, to).n as number;
   const refunds = one("SELECT COALESCE(SUM(amount),0) AS s FROM job_payments WHERE kind = 'refund' AND day >= ? AND day <= ?", from, to).s as number;
+  // Chỉ hoàn tiền lập SAU khi trả đồ mới giảm lãi: tiền thừa và cọc trả lại khi hủy (không có client_key) chưa từng là doanh thu
+  const lateRefunds = one(
+    "SELECT COALESCE(SUM(p.amount),0) AS s FROM job_payments p JOIN jobs j ON j.id = p.job_id WHERE p.kind = 'refund' AND p.client_key IS NOT NULL AND j.status = 'delivered' AND p.created_at >= j.delivered_at AND p.day >= ? AND p.day <= ?",
+    from,
+    to,
+  ).s as number;
   const compensation = one("SELECT COALESCE(SUM(amount),0) AS s FROM job_payments WHERE kind = 'compensation' AND day >= ? AND day <= ?", from, to).s as number;
   const suppliesCost = one("SELECT COALESCE(SUM(-qty * unit_cost),0) AS s FROM stock_moves WHERE kind = 'use' AND day >= ? AND day <= ?", from, to).s as number;
   const byMethod = Object.fromEntries(PAY_METHODS.map((m) => [m, 0])) as Record<PayMethod, number>;
@@ -108,7 +114,7 @@ export function report(ctx: AppContext, actor: Actor, from: string, to: string):
   const cashIn = cash.filter((c) => c.kind === 'in').reduce((a, c) => a + c.amount, 0);
   const cashOut = cash.filter((c) => c.kind === 'out').reduce((a, c) => a + c.amount, 0);
   const newCustomers = one('SELECT COUNT(*) AS n FROM customers c WHERE (SELECT MIN(j.day) FROM jobs j WHERE j.customer_id = c.id) BETWEEN ? AND ?', from, to).n as number;
-  const grossProfit = tot.revenue - suppliesCost - refunds - compensation;
+  const grossProfit = tot.revenue - suppliesCost - lateRefunds - compensation;
   return {
     from,
     to,
